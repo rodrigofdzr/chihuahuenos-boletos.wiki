@@ -14,29 +14,9 @@ El navegador **nunca habla directo con la API**. Las páginas y las *server acti
 
 ## Diagrama en AWS
 
-```mermaid
-flowchart LR
-    C([Cliente]) -- "HTTP :3000" --> FE
-    A([Administrador]) -- "HTTP :3000" --> FE
-    A -- "GET con enlace firmado" --> S3
+![Arquitectura de Chihuahueños en AWS](images/arquitectura-aws.png)
 
-    subgraph AWS["AWS · us-east-2"]
-        subgraph SG["Security group: solo TCP 3000"]
-            subgraph EC2["EC2 t3.small · Ubuntu 24.04 · Docker Compose"]
-                FE["frontend<br/>Next.js 14 :3000"] -- ":4000" --> BE["backend<br/>NestJS :4000"]
-                BE -- ":5432" --> DB[("db<br/>PostgreSQL 16")]
-                DB --- EBS[("EBS gp3 20 GB<br/>cifrado")]
-            end
-        end
-        S3[("S3 privado<br/>identities/")]
-        IAM["Rol IAM de la instancia"]
-        SSM["Systems Manager<br/>Session Manager"]
-    end
-
-    BE -- "PutObject / firma URL" --> S3
-    IAM -. "credenciales temporales (IMDSv2)" .-> EC2
-    SSM -. "administración sin SSH" .-> EC2
-```
+*Da clic en la imagen para verla en tamaño completo.*
 
 ## Flujo de una compra
 
